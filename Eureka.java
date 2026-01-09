@@ -60,6 +60,8 @@ public class Eureka {
 //        appleStock.setTickerName("Apple Inc.");
 //        appleStock.setSectorID(34);
 //        appleStock.setSubSectorID(176);
+        Stock.someJunkMethod("Value");
+        System.out.println("Before creating a new object on Stock claas");
         Stock appleStock = new Stock("AAPL","Apple Inc.",35,176);
         BigInteger appleMarketCap = new BigInteger("3400000000000");
         appleStock.setMarketCap(appleMarketCap);
@@ -70,6 +72,8 @@ public class Eureka {
         googleStock.setMarketCap(new BigInteger("2500000000000"));
         googleStock.setCurrentRatio(1.97);
         System.out.println("Google Stock Values are "+googleStock.getTickerSymbol()+",");
+
+//        System.out.println("Output from someJunk static method is "+Stock.someJunkMethod("Hello"));
 
         double googleCurrentRatio = googleStock.getCurrentRatio();
         testPassByValueReference(googleStock, googleCurrentRatio);

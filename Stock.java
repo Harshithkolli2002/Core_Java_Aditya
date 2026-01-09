@@ -7,12 +7,30 @@ import java.math.BigInteger;
  */
 public class Stock {
 
+    //Code in the static block runs only once, the first time the Class is engaged - Either by calling a static method on it or creating objects out of it
+    static {
+        System.out.println("Inside the static block in the Stock class");
+    }
+
+    //Static variables are generally used to define constants
+    private static final String junkVar = "Whatever";
+
+    /**
+     * Some documentation for this junk Static method
+     * @param someInput
+     * @return
+     */
+    //Static methods are used to implement functionality purely based on inputs or to provide utility functionality
+    public static void someJunkMethod(String someInput){
+        System.out.println(junkVar+someInput);
+    }
+
     //Default constructor
     private Stock() {
     }
 
     /**
-     * Constructor that forces creating a Stock with preset parameters
+     * Parameterized Constructor that forces creating a Stock with preset parameters
      * @param tickerSymbol
      * @param tickerName
      * @param sectorID
@@ -54,6 +72,7 @@ public class Stock {
     }
 
     public void setMarketCap(BigInteger marketCap) {
+        //System.out.println(someJunkMethod(junkVar));//Static variable/method can be used in Instanced method
         this.marketCap = marketCap; //this.marketCap is a Instance Variable of class, marketCap is a method parameter
     }
 
