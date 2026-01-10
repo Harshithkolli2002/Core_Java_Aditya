@@ -99,4 +99,5 @@ public class Stock {
     public void setCurrentRatio(double currentRatio) {
         this.currentRatio = currentRatio;
     }
+
 }
