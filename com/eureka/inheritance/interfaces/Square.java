@@ -25,4 +25,11 @@ public class Square implements Shape {
     public BigDecimal calculateArea() {
         return side.multiply(side);
     }
+
+    @Override
+    public String toString() {
+        return "Square{" +
+                "side=" + side +
+                '}';
+    }
 }

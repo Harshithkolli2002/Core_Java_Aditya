@@ -79,6 +79,7 @@ public class Eureka {
         testPassByValueReference(googleStock, googleCurrentRatio);
         System.out.println("Value of googleCurrentRatio is "+googleCurrentRatio);
         System.out.println("Google Stock Values are "+googleStock.getTickerSymbol()+","+googleStock.getCurrentRatio());
+        System.out.println("Google Stock is "+googleStock);
     }
 
     /**

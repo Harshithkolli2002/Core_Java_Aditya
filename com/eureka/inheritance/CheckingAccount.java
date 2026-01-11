@@ -30,4 +30,13 @@ public class CheckingAccount extends Account {
         System.out.println("Checking Account #:"+getAccountNumber()+", Account Balance : "+getAccountBalance()+
                 ", Cashback Rate :"+cashBackRate);
     }
+
+    @Override
+    public String toString() {
+        return "CheckingAccount{" +
+                "accountNumber='" + accountNumber + '\'' +
+                ", accountBalance=" + accountBalance + '\''+
+                ", cashBackRate=" + cashBackRate +
+                '}';
+    }
 }

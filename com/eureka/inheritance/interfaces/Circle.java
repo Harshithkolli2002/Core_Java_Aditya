@@ -15,6 +15,13 @@ public class Circle implements Shape {
         return radius;
     }
 
+    @Override
+    public String toString() {
+        return "Circle{" +
+                "radius=" + radius +
+                '}';
+    }
+
     /**
      * Calculates the area of a Circle.
      * This class is forced to override and implement this method as it is implementing the interface Shape
@@ -24,4 +31,6 @@ public class Circle implements Shape {
     public BigDecimal calculateArea() {
         return radius.multiply(radius).multiply(new BigDecimal(Math.PI));
     }
+
+
 }

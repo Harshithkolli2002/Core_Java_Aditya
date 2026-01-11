@@ -31,4 +31,12 @@ public class Rectangle implements Shape {
     public BigDecimal calculateArea() {
         return length.multiply(width);
     }
+
+    @Override
+    public String toString() {
+        return "Rectangle{" +
+                "length=" + length +
+                ", width=" + width +
+                '}';
+    }
 }

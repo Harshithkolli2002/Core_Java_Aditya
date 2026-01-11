@@ -26,6 +26,8 @@ public class AccountsPlayground {
         checkingAccount2.deposit(new BigDecimal("15"));
         checkingAccount2.withDraw(new BigDecimal("15"));
         System.out.println("Balance in Checking Account "+checkingAccount2.getAccountNumber()+" is "+checkingAccount2.getAccountBalance());
+        System.out.println("Checking Accnt 2 is "+checkingAccount2);
+        System.out.println("Savings Accnt 2 is "+savingsAccount2);
 
         savingsAccount2.deposit(new BigDecimal("15"));
         savingsAccount2.withDraw(new BigDecimal("15"));
@@ -46,6 +48,15 @@ public class AccountsPlayground {
         //This only works because of Java's polymorphism
         Account[] accountsArray = new Account[]{checkingAccount1,checkingAccount2,savingsAccount1,savingsAccount2};
         calculateTotalBankDepositBalance(accountsArray);
+
+        //Equals checking
+        CheckingAccount checkingAccount3 = new CheckingAccount("CHK3", new BigDecimal("1"));
+        Account savingsAccount3 = new SavingsAccount("CHK3", new BigDecimal("5"));
+        if(checkingAccount3.equals(savingsAccount3)){
+            System.out.println("Both savings and checking acconts are the same");
+        }else{
+            System.out.println("Both are not the same");
+        }
 
     }
 

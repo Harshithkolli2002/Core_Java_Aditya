@@ -1,4 +1,5 @@
 import java.math.BigInteger;
+import java.util.Objects;
 
 /**
  * Class that represents a real world Stock being traded in the US Stock Exchanges
@@ -100,4 +101,43 @@ public class Stock {
         this.currentRatio = currentRatio;
     }
 
+    @Override
+    public String toString() {
+        return "Stock{" +
+                "tickerSymbol='" + tickerSymbol + '\'' +
+                ", tickerName='" + tickerName + '\'' +
+                ", marketCap=" + marketCap +
+                ", currentRatio=" + currentRatio +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Stock stock = (Stock) o;
+        return Objects.equals(tickerSymbol, stock.tickerSymbol) && Objects.equals(tickerName, stock.tickerName);
+    }
+
+//    /**
+//     * Our own implementation of the equals method
+//     * @param outsideObject   the reference object with which to compare.
+//     * @return
+//     */
+//    @Override
+//    public boolean equals(Object outsideObject){
+//        boolean isEquals = false;
+//        if(outsideObject!=null && (outsideObject instanceof Stock)) { //Making sure outside Object is not null and of type Stock
+//            Stock outsideStockObj = (Stock)outsideObject; //typecasting from generic object to Stock
+//            if(this.tickerSymbol.equals(outsideStockObj.getTickerSymbol())
+//                    && this.tickerName.equals(outsideStockObj.getTickerName())){ //Checking if tickerSymbol and tickerName values in both objects are the same
+//                isEquals = true;
+//            }
+//        }
+//        return isEquals;
+//    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tickerSymbol, tickerName);
+    }
 }
