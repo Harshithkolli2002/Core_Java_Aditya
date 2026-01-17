@@ -1,5 +1,6 @@
 package com.eureka.stocks.dao;
 
+import com.eureka.stocks.exception.StockException;
 import com.eureka.stocks.vo.SectorVO;
 import com.eureka.stocks.vo.SubSectorVO;
 
@@ -19,8 +20,8 @@ public class LookUpDAO  extends BaseDAO{
     }
 
     /**
-     *
-     * @return
+     *Method that returns all Sectors of the economy
+     * @return List of Sectors
      */
     public List<SectorVO> getAllSectors(){
         String sectorQuery = """
@@ -80,5 +81,34 @@ public class LookUpDAO  extends BaseDAO{
             e.printStackTrace();
         }
         return subSectorVO;
+    }
+
+    /**
+     * Method that returns all SubSectors of the economy
+     * @return List of SubSectors
+     */
+    public List<SubSectorVO> getAllSubSectors(){
+        String subSectorQuery = """
+                select
+                    sl.subsector_id,
+                    sl.sector_id,
+                    sl.subsector_name
+                from
+                    endeavour.subsector_lookup sl
+               """;
+        List<SubSectorVO> subSectorList = new ArrayList<>();
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(subSectorQuery);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            while(resultSet.next()){
+                SubSectorVO subSectorVO = new SubSectorVO(resultSet.getInt("subsector_id"));
+                subSectorVO.setSectorID(resultSet.getInt("sector_id"));
+                subSectorVO.setSubSectorName(resultSet.getString("subsector_name"));
+                subSectorList.add(subSectorVO);
+            }
+            return subSectorList;
+        } catch (SQLException e) {
+            throw new StockException("Unable to retrieve SubSector Data from the database", e);
+        }
     }
 }
