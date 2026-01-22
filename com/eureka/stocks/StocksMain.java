@@ -2,22 +2,27 @@ package com.eureka.stocks;
 
 import com.eureka.stocks.dao.LookUpDAO;
 import com.eureka.stocks.dao.StockFundamentalsDAO;
+import com.eureka.stocks.dao.StockPriceHistoryDAO;
 import com.eureka.stocks.exception.StockException;
 import com.eureka.stocks.service.MarketAnalyticsService;
 import com.eureka.stocks.vo.SectorVO;
 import com.eureka.stocks.vo.StockFundamentalsVO;
+import com.eureka.stocks.vo.StocksPriceHistoryVO;
 import com.eureka.stocks.vo.SubSectorVO;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class StocksMain {
     public static void main(String[] args) {
         try(LookUpDAO lookUpDAO = new LookUpDAO();
-            StockFundamentalsDAO stockFundamentalsDAO = new StockFundamentalsDAO()){ //try-with resources construct
+            StockFundamentalsDAO stockFundamentalsDAO = new StockFundamentalsDAO();
+            StockPriceHistoryDAO stockPriceHistoryDAO = new StockPriceHistoryDAO()){ //try-with resources construct
 
             //Injecting an instance of LookUpDAO to the constructor of MarketAnalyticsService, as it is a dependency that
             //is needed for the MarketAnalyticsService instance to function
-            MarketAnalyticsService marketAnalyticsService = new MarketAnalyticsService(lookUpDAO, stockFundamentalsDAO);
+            MarketAnalyticsService marketAnalyticsService = new MarketAnalyticsService(lookUpDAO, stockFundamentalsDAO, stockPriceHistoryDAO);
 
             //Get All Sector Information from the database
             List<SectorVO> allSectorsList = marketAnalyticsService.getAllSectors();
@@ -35,6 +40,11 @@ public class StocksMain {
             //Get All SubSectors
             List<SubSectorVO> allSubSectorsList = marketAnalyticsService.getAllSubSectors();
             System.out.println("# of SubSectors of the economy are "+allSubSectorsList.size());
+
+            //Get PriceHistory for AMD between 2 dates fromDate and toDate
+            LocalDate fromDate = LocalDate.parse("2025-01-01", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            List<StocksPriceHistoryVO> priceHistoryVOList = marketAnalyticsService.getPriceHistoryForSingleStock("AMD", fromDate, fromDate.plusMonths(1));
+            System.out.println(priceHistoryVOList);
 
         } catch (StockException e){
             e.printStackTrace();
