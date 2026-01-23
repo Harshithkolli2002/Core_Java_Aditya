@@ -46,6 +46,21 @@ public class StocksMain {
             List<StocksPriceHistoryVO> priceHistoryVOList = marketAnalyticsService.getPriceHistoryForSingleStock("AMD", fromDate, fromDate.plusMonths(1));
             System.out.println(priceHistoryVOList);
 
+            //Deal with Healthcare Stocks
+            marketAnalyticsService.dealingWithHealthCareStocks();
+
+            //Per Sector method
+            marketAnalyticsService.splitStocksBySector();
+
+            //Identify BlueChips
+            marketAnalyticsService.identifyBlueChips();
+
+            //Calculate Small Cap MktCap Totals
+            marketAnalyticsService.calculateSmallCapsMktCapTotal();
+
+            //Calculate Avg Market Cap by SubSector
+            marketAnalyticsService.getAverageMktCapBySubSector();
+
         } catch (StockException e){
             e.printStackTrace();
         }

@@ -6,6 +6,7 @@ import java.util.Objects;
 public class StockFundamentalsVO implements Comparable<StockFundamentalsVO>{
     private String tickerSymbol;
     private int sectorID;
+    private int subSectorID;
     private BigDecimal marketCap;
     private Double currentRatio;
 
@@ -21,9 +22,18 @@ public class StockFundamentalsVO implements Comparable<StockFundamentalsVO>{
         return "StockFundamentalsVO{" +
                 "tickerSymbol='" + tickerSymbol + '\'' +
                 ", sectorID=" + sectorID +
+                ", subSectorID=" + subSectorID +
                 ", marketCap=" + marketCap +
                 ", currentRatio=" + currentRatio +
                 '}';
+    }
+
+    public int getSubSectorID() {
+        return subSectorID;
+    }
+
+    public void setSubSectorID(int subSectorID) {
+        this.subSectorID = subSectorID;
     }
 
     public String getTickerSymbol() {

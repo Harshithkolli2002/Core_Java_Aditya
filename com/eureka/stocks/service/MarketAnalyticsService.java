@@ -11,11 +11,12 @@ import com.eureka.stocks.vo.StocksPriceHistoryVO;
 import com.eureka.stocks.vo.SubSectorVO;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.security.cert.CollectionCertStoreParameters;
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class MarketAnalyticsService {
     private LookUpDAO lookUpDAO; //instance variable, it's also a dependency
@@ -42,6 +43,14 @@ public class MarketAnalyticsService {
      */
     public List<SectorVO> getAllSectors(){
         List<SectorVO> allSectorsList = lookUpDAO.getAllSectors();
+
+        //Use on List with 1-1 relational mapping between instance variables
+        Map<Integer, String> sectorMap = allSectorsList.stream()
+                .collect(Collectors.toMap( //Generating a map from the list
+                        SectorVO::getSectorID, //keyMapping function
+                        SectorVO::getSectorName //ValueMapping function
+                ));
+
         Collections.sort(allSectorsList);
         return allSectorsList;
     }
@@ -129,4 +138,128 @@ public class MarketAnalyticsService {
 
         return priceHistoryList;
     }
+
+    /**
+     * Method to use streams to play with Healthcare Stocks
+     */
+    public void dealingWithHealthCareStocks(){
+        List<StockFundamentalsVO> allStockFundamentalsList = stockFundamentalsDAO.getAllStockFundamentals();
+        List<StockFundamentalsVO>  healthCareList = new ArrayList<>();
+
+        //Getting only Healthcare Stocks - Old way
+        allStockFundamentalsList.forEach(stockFundamentalsVO ->{
+            if(stockFundamentalsVO.getSectorID()==34){
+                healthCareList.add(stockFundamentalsVO);
+            }
+        } );
+        System.out.println("Healthcare List size is "+healthCareList.size());
+
+        //Getting only Healthcare Stocks - Cool way
+        List<StockFundamentalsVO> coolHealthCareList = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() != 0)
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() == 34)
+                .sorted(Comparator.comparing(StockFundamentalsVO::getMarketCap).reversed())
+                .collect(Collectors.toList());
+        System.out.println("Cool Healthcare List is "+coolHealthCareList.size());
+
+        //Count the number of Healthcare stocks
+        long countHealtCareStocks = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() == 34)
+                .count();
+        System.out.println("Number of Healthcare stocks is "+countHealtCareStocks);
+
+        //All ticker Symbols for Healthcare Stocks
+        List<String> healthcareTickersList = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() == 34)
+                .map(StockFundamentalsVO::getTickerSymbol) //Using Method reference
+//                .map(stockFundamentalsVO -> stockFundamentalsVO.getTickerSymbol()) //Using Lambda Expression
+                .sorted(Comparator.reverseOrder()) //Reverse the natural order
+                //.sorted(Comparator.comparing(String::toString).reversed()) //ANother way of sorting by ticker Symbol desc
+                .collect(Collectors.toList());
+        System.out.println(healthcareTickersList);
+
+        //Get a comma separated list of Healthcare Ticker Symbols
+        String allTickersString = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() == 34)
+                .map(StockFundamentalsVO::getTickerSymbol)
+                .collect(Collectors.joining(","));
+        System.out.println("All tickers String is "+allTickersString);
+
+        //Calculate the total market cap for all Healthcare Stocks
+        Optional<BigDecimal> totalMktCapOptional = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getSectorID() == 34)
+                .map(StockFundamentalsVO::getMarketCap)
+                //.reduce((a, b) -> a.add(b)); // reduce terminal function using Lambda expression
+                .reduce(BigDecimal::add); // reduce terminal function using Method Reference
+        totalMktCapOptional.ifPresent(x -> System.out.println("Total Market cap of Healthcare stocks is "+x));
+
+    }
+
+    public void splitStocksBySector(){
+        List<StockFundamentalsVO> allStockFundamentalsList = stockFundamentalsDAO.getAllStockFundamentals();
+        Map<Integer, List<StockFundamentalsVO>> perSectorMap = allStockFundamentalsList.stream()
+                .collect(Collectors.groupingBy(StockFundamentalsVO::getSectorID));//split the original list into sublists based on sectorID
+
+    }
+
+    //Method to identify Blue Chip Stocks. Blue Chips have a market cap > 10 Billion USD. //Get total market cap of Blue Chips
+    public void identifyBlueChips(){
+        List<StockFundamentalsVO> allStockFundamentalsList = stockFundamentalsDAO.getAllStockFundamentals();
+
+        List<StockFundamentalsVO> blueChipsStocksList = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getMarketCap().compareTo(new BigDecimal("10000000000")) > 0)
+                .sorted(Comparator.comparing(StockFundamentalsVO::getMarketCap))
+                .collect(Collectors.toList());
+        System.out.println("# of BlueChips stocks are "+blueChipsStocksList.size());
+
+        Optional<BigDecimal> blueChipsMKTotalOptional = blueChipsStocksList.stream()
+                .map(StockFundamentalsVO::getMarketCap)
+                .reduce(BigDecimal::add);
+        blueChipsMKTotalOptional.ifPresent(x-> System.out.println(" Total of Blue Chips Market Cap is "+x));
+    }
+
+    //Method to identify Small Cap Stocks. Small Caps have a market cap between 250 Million and 2 Billion and find market cap total
+    public void calculateSmallCapsMktCapTotal(){
+        List<StockFundamentalsVO> allStockFundamentalsList = stockFundamentalsDAO.getAllStockFundamentals();
+
+        Optional<BigDecimal> smallCapTotalOptional = allStockFundamentalsList.stream()
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getMarketCap().compareTo(new BigDecimal("250000000")) > 0)
+                .filter(stockFundamentalsVO -> stockFundamentalsVO.getMarketCap().compareTo(new BigDecimal("2000000000")) < 0)
+                .map(StockFundamentalsVO::getMarketCap)
+                .reduce(BigDecimal::add);
+        smallCapTotalOptional.ifPresent(x -> System.out.println("Total Market Cap of all Small Caps is "+x));
+    }
+
+    // Get the average market cap for each Subsector of the economy. Show SubSectorName along with its average market Cap
+    public void getAverageMktCapBySubSector(){
+        List<StockFundamentalsVO> allStockFundamentalsList = stockFundamentalsDAO.getAllStockFundamentals();
+        List<SubSectorVO> allSubSectorsList = lookUpDAO.getAllSubSectors();
+
+        //Generate a map with each entry representing a Unuque subsector, with key being subsectorID and value SubsectorName
+        Map<Integer, String> subSectorNameByIDMap = allSubSectorsList.stream()
+                .collect(Collectors.toMap(
+                        SubSectorVO::getSubSectorID,
+                        SubSectorVO::getSubSectorName
+                ));
+
+
+        Map<String, BigDecimal> finalOutputMap = new TreeMap<>();
+
+        //Map which contains subList of stocks objects belonging to eacb subSectorID
+        Map<Integer, List<StockFundamentalsVO>> subSectorMap = allStockFundamentalsList.stream()
+                .collect(Collectors.groupingBy(StockFundamentalsVO::getSubSectorID));
+
+
+        subSectorMap.forEach((subSectorID, stocksList) -> { //For each Subsector of the economy, stream the stocksLists and calculate total marketCap
+            Optional<BigDecimal> subSectorTotalOptional = stocksList.stream()
+                    .map(StockFundamentalsVO::getMarketCap)
+                    .reduce(BigDecimal::add);
+            subSectorTotalOptional.ifPresent(subSectorTotal -> {
+                finalOutputMap.put(subSectorNameByIDMap.get(subSectorID), subSectorTotal.divide(new BigDecimal(stocksList.size()), 2, RoundingMode.HALF_UP));
+            });
+        });
+        System.out.println(finalOutputMap);
+
+    }
+
 }

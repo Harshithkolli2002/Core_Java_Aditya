@@ -1,9 +1,8 @@
 import com.sun.security.jgss.GSSUtil;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ListPlayground {
     public static void main(String[] args) {
@@ -121,5 +120,24 @@ public class ListPlayground {
         }
         System.out.println("Total of intList values is "+total);
         System.out.println("Does intList contains 63 "+intList.contains(63));
+
+        List<Integer> integerList = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9);
+        //My first stream
+        List<String> streamStringList = integerList.stream()
+                .filter(n -> n % 2 == 0) //filter Intermediate function - where clause
+                .sorted(Comparator.comparing(Integer::intValue).reversed()) //Sorted Intermediate function - order by
+                .map((x) -> "Test" + x) //Transformation function that changed the Stream type
+                .limit(2) //Same as limit in SQL
+                .collect(Collectors.toList());//Terminal function that collects the Stream to a List. Collectors is a util class
+
+        System.out.println(streamStringList);
+        System.out.println("Original intList is "+integerList);
+
+        //Basic example of using reduce terminal function
+        Optional<Integer> intSumOptional = integerList.stream()
+                .reduce((a, b) -> a + b);
+//        intSumOptional.ifPresent(x -> System.out.println(x) ); //lambda expression
+        intSumOptional.ifPresent(System.out::println);
+
     }
 }
