@@ -61,6 +61,17 @@ public class StocksMain {
             //Calculate Avg Market Cap by SubSector
             marketAnalyticsService.getAverageMktCapBySubSector();
 
+            //Get counts of Stocks by Sector
+            marketAnalyticsService.getSectorStocksCountCoolWay();
+
+            LocalDate anotherFromDate = LocalDate.parse("2018-01-01", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
+            //For each year, Calculate the lowest Close price for a given stock
+            marketAnalyticsService.getLowestPriceForGivenStock("INTC", anotherFromDate, anotherFromDate.plusYears(7));
+
+            //Streams Recap
+            marketAnalyticsService.streamsRecap();
+
         } catch (StockException e){
             e.printStackTrace();
         }
