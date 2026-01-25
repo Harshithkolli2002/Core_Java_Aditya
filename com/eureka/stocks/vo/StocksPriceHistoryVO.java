@@ -13,6 +13,7 @@ public class StocksPriceHistoryVO implements Comparable<StocksPriceHistoryVO>{
     private BigDecimal closePrice;
     private BigDecimal highPrice;
     private BigDecimal lowPrice;
+    private String state;
 
     private StocksPriceHistoryVO() {
     }
@@ -20,6 +21,14 @@ public class StocksPriceHistoryVO implements Comparable<StocksPriceHistoryVO>{
     public StocksPriceHistoryVO(String tickerSymbol, LocalDate tradingDate) {
         this.tickerSymbol = tickerSymbol;
         this.tradingDate = tradingDate;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
     }
 
     public String getTickerSymbol() {
@@ -71,6 +80,7 @@ public class StocksPriceHistoryVO implements Comparable<StocksPriceHistoryVO>{
                 ", closePrice=" + closePrice +
                 ", highPrice=" + highPrice +
                 ", lowPrice=" + lowPrice +
+                ", state=" + state +
                 '}';
     }
 
